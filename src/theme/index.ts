@@ -24,6 +24,13 @@ export const colors = {
   track: '#ECE7DE',
   disabled: '#E8E2D7',
   disabledText: '#6F6A60',
+
+  inputBorder: '#DCD2C2',
+  segmentTrack: '#EAE2D5',
+  stepTrack: '#E4DCCD',
+  softBlue: '#E4E8F2',
+  error: '#C8402A',
+  backdrop: 'rgba(15,27,56,0.45)',
 } as const;
 
 /** Font family names — must match the keys loaded in `src/app/_layout.tsx`. */

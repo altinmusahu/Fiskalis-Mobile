@@ -40,7 +40,7 @@ function LayeredIonicon({
 }
 
 const TABS: Record<string, { label: string; icon: (p: IconProps) => ReactNode }> = {
-  index: {
+  home: {
     label: 'Home',
     icon: (p) => <LayeredIonicon {...p} filled="home" outline="home-outline" />,
   },

@@ -9,9 +9,13 @@ import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { I18nProvider } from '@/i18n';
+import { SessionProvider, useSession } from '@/state/session';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+export const unstable_settings = { initialRouteName: 'index' };
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -30,17 +34,44 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
 
   return (
-    <>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}>
+    <I18nProvider>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <RootStack />
+      </SessionProvider>
+    </I18nProvider>
+  );
+}
+
+/**
+ * Each group is only reachable in its session state. When the state changes
+ * (e.g. code verified), Expo Router moves to the first screen that is allowed.
+ */
+function RootStack() {
+  const { status } = useSession();
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}>
+      {/* Always reachable: redirects to welcome / onboarding / home. */}
+      <Stack.Screen name="index" options={{ animation: 'none' }} />
+
+      <Stack.Protected guard={status === 'active'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="notifications" options={{ presentation: 'modal' }} />
-      </Stack>
-    </>
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'onboarding'}>
+        <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'signedOut'}>
+        <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+    </Stack>
   );
 }

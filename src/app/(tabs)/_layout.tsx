@@ -13,7 +13,7 @@ export default function TabsLayout() {
         animation: 'fade',
         sceneStyle: { backgroundColor: colors.background },
       }}>
-      <Tabs.Screen name="index" />
+      <Tabs.Screen name="home" />
       <Tabs.Screen name="checklist" />
       <Tabs.Screen name="messages" />
       <Tabs.Screen name="account" />

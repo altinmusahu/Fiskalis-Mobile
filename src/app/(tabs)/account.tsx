@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Screen } from '@/components/ui/screen';
 import { useCurrentUser } from '@/data/hooks';
+import { useSession } from '@/state/session';
 import { colors, fonts, radius, spacing } from '@/theme';
 
 const ROWS: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [
@@ -21,6 +22,7 @@ const comingSoon = (label: string) => Alert.alert(label, 'Coming soon (mock).');
 
 export default function AccountScreen() {
   const user = useCurrentUser();
+  const { signOut } = useSession();
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 
   return (
@@ -59,7 +61,7 @@ export default function AccountScreen() {
         ))}
       </Card>
 
-      <PressableScale onPress={() => comingSoon('Log out')} accessibilityRole="button" style={styles.logout}>
+      <PressableScale onPress={signOut} accessibilityRole="button" style={styles.logout}>
         <AppText variant="bodyMedium" color={colors.accent}>
           Log out
         </AppText>

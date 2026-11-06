@@ -2,7 +2,7 @@ import type { Advisor, Conversation, Dossier, User } from '@/types';
 
 /**
  * Mock data — stands in for the backend until the API exists.
- * Screens read it through `src/services/api.ts`, never directly.
+ * Screens read it through `src/data/hooks.ts`, never directly.
  */
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
@@ -10,8 +10,8 @@ const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString(
 export const mockUser: User = {
   id: 'u_1',
   firstName: 'Léa',
-  lastName: 'Martin',
-  email: 'lea.martin@example.ch',
+  lastName: 'Rochat',
+  email: 'lea.rochat@example.ch',
   canton: 'Vaud',
 };
 

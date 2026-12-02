@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { PressableScale } from '@/components/ui/pressable-scale';
+import { useI18n } from '@/i18n';
 import { colors, shadow } from '@/theme';
 
 type Props = {
@@ -13,18 +14,20 @@ type Props = {
 };
 
 export function HomeHeader({ firstName, subtitle, hasNotifications }: Props) {
+  const { t } = useI18n();
+
   return (
     <View style={styles.row}>
       <View style={styles.text}>
-        <AppText variant="serif">Hi {firstName},</AppText>
-        <AppText variant="title">{subtitle}</AppText>
+        <AppText variant="serif">{t('home.hi', { name: firstName })}</AppText>
+        {subtitle ? <AppText variant="title">{subtitle}</AppText> : null}
       </View>
 
       <PressableScale
         haptic
         scaleTo={0.9}
         accessibilityRole="button"
-        accessibilityLabel={hasNotifications ? 'Notifications, new' : 'Notifications'}
+        accessibilityLabel={hasNotifications ? t('home.notificationsNew') : t('home.notifications')}
         onPress={() => router.push('/notifications')}
         style={styles.bell}>
         <Ionicons name="notifications-outline" size={22} color={colors.navy} />

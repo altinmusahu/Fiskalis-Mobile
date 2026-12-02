@@ -47,7 +47,7 @@ export type Finance =
   | 'lottery'
   | 'vehicle'
   | 'abroad';
-export type DossierStatus = 'draft' | (string & {});
+export type DossierStatus = 'draft' | 'submitted' | 'in_progress' | 'completed' | 'cancelled';
 
 export type MeUser = {
   id: string;
@@ -82,6 +82,8 @@ export type MeDossier = {
   movedDuringYear: boolean;
   civilStatus: CivilStatus | null;
   livesAlone: LivesAlone | null;
+  /** ISO timestamp, set when the client hands the dossier to the advisor. */
+  submittedAt: string | null;
 };
 
 export type OnboardingProgress = {
@@ -97,7 +99,7 @@ export type Me = {
   persons: MePerson[];
   dossier: MeDossier | null;
   taxYear: number;
-  advisor: { id: string; name: string } | null;
+  advisor: { id: string; name: string | null } | null;
   onboarding: OnboardingProgress;
 };
 
@@ -107,6 +109,38 @@ export type TaxYears = {
   dossiers: { year: number; status: DossierStatus }[];
   available: number[];
 };
+
+// Checklist, messages, submit -------------------------------------------------
+
+/** `not_needed` items are hidden by the server, so the client never sees them. */
+export type ChecklistStatus = 'missing' | 'sent' | 'validated' | 'redo';
+
+export type ChecklistItem = {
+  id: string;
+  code: string;
+  /** Already translated (`?lang=`), e.g. "Salary certificate — Anna". */
+  label: string;
+  status: ChecklistStatus;
+  advisorNote: string | null;
+  documentCount: number;
+  /** null = the whole household */
+  person: { id: string; firstName: string; relationship: Relationship } | null;
+};
+
+export type Checklist = {
+  items: ChecklistItem[];
+  /** `received` = sent + validated; `todo` = everything else. */
+  counts: { total: number; todo: number; received: number; validated: number };
+};
+
+/** GET /api/me/messages/summary — read-only, does not mark messages as read. */
+export type MessageSummary = {
+  unread: number;
+  /** Newest message not written by the client, or null. */
+  latest: { id: string; body: string; createdAt: string; senderName: string | null } | null;
+};
+
+export type SubmitResponse = { status: 'submitted' };
 
 // Onboarding steps ------------------------------------------------------------
 

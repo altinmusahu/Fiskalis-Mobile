@@ -1,59 +1,68 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { DOSSIER_STEPS, statusLabel, stepIndex } from '@/lib/dossier';
+import { useI18n } from '@/i18n';
+import { DOSSIER_STAGES, stageIndex } from '@/lib/dossier';
 import { colors, fonts, radius, shadow, spacing } from '@/theme';
-import type { DossierStatus } from '@/types';
+import type { DossierStatus } from '@/types/api';
+
+/** Decoration: the advisor peeking from the corner — swap for a real illustration later. */
+const ADVISOR_EMOJI = '🧔🏻‍♂️';
 
 type Props = {
   year: number;
-  canton: string;
+  cantonName: string;
   status: DossierStatus;
-  remaining: number;
-  advisorEmoji: string;
+  /** Documents still to send; null while loading. */
+  todo: number | null;
 };
 
-export function DossierCard({ year, canton, status, remaining, advisorEmoji }: Props) {
-  const current = stepIndex(status);
+export function DossierCard({ year, cantonName, status, todo }: Props) {
+  const { t } = useI18n();
+  const current = stageIndex(status);
 
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
-        <AppText style={styles.eyebrow}>
-          {year} dossier · {canton}
-        </AppText>
+        <AppText style={styles.eyebrow}>{t('dossierCard.eyebrow', { year, canton: cantonName })}</AppText>
         <View style={styles.pill}>
-          <AppText style={styles.pillText}>{statusLabel(status)}</AppText>
+          <AppText style={styles.pillText}>{t(`status.${status}`)}</AppText>
         </View>
       </View>
 
       <View style={styles.countRow}>
-        <AppText variant="display" color={colors.onNavy}>
-          {remaining}
-        </AppText>
-        <AppText style={styles.countLabel}>
-          {remaining === 1 ? 'document' : 'documents'}
-          {'\n'}to go
-        </AppText>
+        {todo === null ? (
+          <ActivityIndicator color={colors.onNavy} style={styles.loader} />
+        ) : todo === 0 ? (
+          <AppText style={styles.allIn}>{t('dossierCard.allIn')}</AppText>
+        ) : (
+          <>
+            <AppText variant="display" color={colors.onNavy}>
+              {todo}
+            </AppText>
+            <AppText style={styles.countLabel}>
+              {todo === 1 ? t('dossierCard.toGoOne') : t('dossierCard.toGo')}
+            </AppText>
+          </>
+        )}
       </View>
 
       <View style={styles.steps}>
-        {DOSSIER_STEPS.map((step, i) => {
-          const reached = i <= current;
+        {DOSSIER_STAGES.map((stage, i) => {
+          const reached = current >= 0 && i <= current;
           return (
-            <View key={step.status} style={styles.step}>
+            <View key={stage} style={styles.step}>
               <View style={[styles.segment, reached && styles.segmentActive]} />
-              <AppText style={[styles.stepLabel, i === current && styles.stepLabelActive]}>
-                {step.label}
+              <AppText style={[styles.stepLabel, i === current && styles.stepLabelActive]} numberOfLines={1}>
+                {t(`status.${stage}`)}
               </AppText>
             </View>
           );
         })}
       </View>
 
-      {/* Advisor peeking from the corner — swap for a real illustration later. */}
       <Text style={styles.advisor} accessibilityElementsHidden importantForAccessibility="no">
-        {advisorEmoji}
+        {ADVISOR_EMOJI}
       </Text>
     </View>
   );
@@ -68,8 +77,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...shadow(2, colors.navy),
   },
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  eyebrow: { fontFamily: fonts.semibold, fontSize: 13, color: colors.onNavyMuted },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  eyebrow: { flex: 1, fontFamily: fonts.semibold, fontSize: 13, color: colors.onNavyMuted },
   pill: {
     backgroundColor: colors.yellow,
     borderRadius: radius.pill,
@@ -77,7 +86,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   pillText: { fontFamily: fonts.semibold, fontSize: 12.5, lineHeight: 18, color: colors.navyText },
-  countRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6 },
+  countRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6, minHeight: 62 },
+  loader: { marginVertical: 12 },
+  allIn: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 28, color: colors.onNavy, width: '64%' },
   countLabel: {
     fontFamily: fonts.semibold,
     fontSize: 17,

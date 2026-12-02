@@ -5,11 +5,12 @@ import { useSession } from '@/state/session';
 import type { Advisor, Dossier, User } from '@/types';
 
 /**
- * Data hooks used by the home tabs.
+ * Data hooks for the tabs that are NOT wired to the API yet (checklist,
+ * messages, notifications, tab-bar badge). Home uses
+ * `viewmodels/home/use-home-view-model.ts` instead.
  *
- * The user, advisor name, tax year and canton come from GET /api/me. Documents
- * and messages are still mock data (checklist, upload and messages are not
- * wired to the API yet).
+ * The user, advisor name, tax year and canton come from GET /api/me; documents
+ * and messages are still mock data.
  */
 
 export function useCurrentUser(): User {
@@ -27,7 +28,9 @@ export function useCurrentUser(): User {
 
 export function useAdvisor(): Advisor {
   const { me } = useSession();
-  return me?.advisor ? { ...mockAdvisor, id: me.advisor.id, name: me.advisor.name } : mockAdvisor;
+  return me?.advisor
+    ? { ...mockAdvisor, id: me.advisor.id, name: me.advisor.name ?? mockAdvisor.name }
+    : mockAdvisor;
 }
 
 export function useDossier(): Dossier {

@@ -1,20 +1,14 @@
-import type { Dossier, DossierStatus } from '@/types';
+import type { Dossier } from '@/types';
+import type { DossierStatus } from '@/types/api';
 
-export const DOSSIER_STEPS: { status: DossierStatus; label: string }[] = [
-  { status: 'draft', label: 'Draft' },
-  { status: 'submitted', label: 'Submitted' },
-  { status: 'in_progress', label: 'In progress' },
-  { status: 'done', label: 'Done' },
-];
+/** The 4 stages shown on the home card. `cancelled` is not a stage: no step is highlighted. */
+export const DOSSIER_STAGES = ['draft', 'submitted', 'in_progress', 'completed'] as const satisfies DossierStatus[];
 
-export function stepIndex(status: DossierStatus) {
-  return DOSSIER_STEPS.findIndex((s) => s.status === status);
+export function stageIndex(status: DossierStatus) {
+  return (DOSSIER_STAGES as readonly DossierStatus[]).indexOf(status);
 }
 
-export function statusLabel(status: DossierStatus) {
-  return DOSSIER_STEPS[stepIndex(status)]?.label ?? status;
-}
-
+/** Mock checklist tab only (documents are not wired to the API yet). */
 export function documentProgress(dossier: Dossier) {
   const total = dossier.documents.length;
   const received = dossier.documents.filter((d) => d.status === 'received').length;

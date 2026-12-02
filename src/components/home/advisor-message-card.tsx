@@ -2,46 +2,52 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
-import { Avatar } from '@/components/ui/avatar';
 import { CountBadge } from '@/components/ui/count-badge';
+import { InitialsAvatar } from '@/components/ui/initials-avatar';
 import { PressableScale } from '@/components/ui/pressable-scale';
-import { timeAgo } from '@/lib/time';
+import { useI18n } from '@/i18n';
+import { relativeTime } from '@/lib/time';
 import { colors, radius, shadow, spacing } from '@/theme';
-import type { Advisor, Message } from '@/types';
+import type { MessageSummary } from '@/types/api';
 
 type Props = {
-  advisor: Advisor;
-  message: Message;
+  /** Advisor's name, or "Your advisor" when none is assigned yet. */
+  title: string;
+  /** Name used in the "{name} will write to you here" placeholder. */
+  quietName: string;
+  latest: MessageSummary['latest'];
   unread: number;
 };
 
-export function AdvisorMessageCard({ advisor, message, unread }: Props) {
+export function AdvisorMessageCard({ title, quietName, latest, unread }: Props) {
+  const { t } = useI18n();
+  const [firstName, lastName] = title.split(' ');
+
   return (
     <PressableScale
       scaleTo={0.98}
       accessibilityRole="button"
-      accessibilityHint="Opens your messages"
+      accessibilityHint={t('advisorCard.openHint')}
       onPress={() => router.navigate('/messages')}
       style={styles.card}>
       <View style={styles.header}>
-        <Avatar
-          emoji={advisor.avatarEmoji}
-          backgroundColor={advisor.avatarColor}
-          ringColor={colors.yellow}
-          online={advisor.online}
-          size={46}
-        />
+        <InitialsAvatar firstName={firstName ?? ''} lastName={lastName} backgroundColor={colors.yellow} size={46} />
         <View style={styles.meta}>
-          <AppText variant="heading">{advisor.name}</AppText>
+          <AppText variant="heading">{title}</AppText>
           <AppText variant="caption">
-            {advisor.role} · {timeAgo(message.sentAt)}
+            {t('advisorCard.role')}
+            {latest ? ` · ${relativeTime(latest.createdAt, t)}` : ''}
           </AppText>
         </View>
-        <CountBadge count={unread} />
+        <View accessible accessibilityLabel={t('advisorCard.unread', { count: unread })}>
+          <CountBadge count={unread} />
+        </View>
       </View>
 
       <View style={styles.bubble}>
-        <AppText variant="body">{message.body}</AppText>
+        <AppText variant="body" numberOfLines={4} color={latest ? colors.navyText : colors.textSecondary}>
+          {latest?.body ?? t('advisorCard.quiet', { name: quietName })}
+        </AppText>
       </View>
     </PressableScale>
   );

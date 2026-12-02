@@ -10,7 +10,8 @@ import { ONBOARDING_STEP_COUNT, previousStepRoute, type OnboardingStep } from '@
 import { colors, fonts, screenPadding, spacing } from '@/theme';
 
 type Props = {
-  step: OnboardingStep;
+  /** 1–4; omit for the language screen before step 1 (no progress bar). */
+  step?: OnboardingStep;
   title: string;
   subtitle?: string;
   children: ReactNode;
@@ -25,17 +26,21 @@ export function OnboardingScreen({ step, title, subtitle, children, formError, f
   const insets = useSafeAreaInsets();
   const canGoBack = useCanGoBack();
   // When the wizard was resumed at a later step there is no history: go to the previous step instead.
-  const previous = previousStepRoute(step);
+  const previous = step ? previousStepRoute(step) : null;
   const onBack = canGoBack ? () => router.back() : previous ? () => router.replace(previous) : null;
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         {onBack ? <BackButton onPress={onBack} /> : <View style={styles.backPlaceholder} />}
-        <StepBar step={step} />
-        <AppText style={styles.counter}>
-          {step}/{ONBOARDING_STEP_COUNT}
-        </AppText>
+        {step ? (
+          <>
+            <StepBar step={step} />
+            <AppText style={styles.counter}>
+              {step}/{ONBOARDING_STEP_COUNT}
+            </AppText>
+          </>
+        ) : null}
       </View>
 
       <ScrollView

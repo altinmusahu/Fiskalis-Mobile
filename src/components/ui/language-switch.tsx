@@ -1,19 +1,21 @@
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 
-import { LANGUAGES, useI18n } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { colors, fonts, radius } from '@/theme';
+import { useLanguageViewModel } from '@/viewmodels/settings/use-language-view-model';
 
 import { AppText } from './app-text';
 import { PressableScale } from './pressable-scale';
 
-const ITEM = 50;
+const ITEM = 46;
 const PAD = 4;
 
-/** FR / DE / EN pill with a sliding navy indicator. */
+/** FR / DE / IT / EN pill with a sliding navy indicator. */
 export function LanguageSwitch({ tone = 'light' }: { tone?: 'light' | 'cream' }) {
-  const { language, setLanguage, t } = useI18n();
-  const index = LANGUAGES.indexOf(language);
+  const { t } = useI18n();
+  const { language, languages, changeLanguage } = useLanguageViewModel();
+  const index = languages.indexOf(language);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: withSpring(index * ITEM, { damping: 20, stiffness: 260 }) }],
@@ -25,14 +27,14 @@ export function LanguageSwitch({ tone = 'light' }: { tone?: 'light' | 'cream' })
       accessibilityLabel={t('common.language')}
       style={[styles.track, { backgroundColor: tone === 'cream' ? colors.background : colors.surface }]}>
       <Animated.View style={[styles.indicator, indicatorStyle]} />
-      {LANGUAGES.map((lang) => {
+      {languages.map((lang) => {
         const selected = lang === language;
         return (
           <PressableScale
             key={lang}
             haptic
             scaleTo={0.92}
-            onPress={() => setLanguage(lang)}
+            onPress={() => changeLanguage(lang)}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             style={styles.item}>

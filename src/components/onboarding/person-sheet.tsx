@@ -6,46 +6,56 @@ import { ChipGroup } from '@/components/ui/chip-group';
 import { Sheet } from '@/components/ui/sheet';
 import { TextField } from '@/components/ui/text-field';
 import { useI18n } from '@/i18n';
-import type { Custody, Person, School } from '@/types/onboarding';
+import { formatSwissDateInput } from '@/lib/date';
+import { compactErrors, errorText, hasErrors, rules, type FieldErrors } from '@/lib/validation';
+import type { Custody, School, SpouseWork } from '@/types/api';
+import { NAME_MAX, type ChildForm, type SpouseForm } from '@/viewmodels/onboarding/use-household-step-view-model';
 
-type Props = {
-  /** The person being edited, or a blank one being added. `null` hides the sheet. */
-  person: Person | null;
-  isNew: boolean;
-  title: string;
-  onSave: (person: Person) => void;
-  onRemove: (id: string) => void;
+const SCHOOLS: School[] = ['preschool', 'compulsory', 'apprenticeship', 'higher', 'none'];
+const CUSTODIES: Custody[] = ['me', 'shared', 'other'];
+const SPOUSE_WORK: SpouseWork[] = ['employed', 'self_employed', 'retired', 'none'];
+
+// Spouse ---------------------------------------------------------------------
+
+type SpouseProps = {
+  /** The spouse being edited, or a blank one. `null` hides the sheet. */
+  spouse: SpouseForm | null;
+  onSave: (spouse: SpouseForm) => void;
+  onRemove?: () => void;
   onClose: () => void;
 };
 
-const BIRTH = /^(\d{2}\.\d{2}\.\d{4}|\d{4})$/;
-
-export function PersonSheet({ person, ...rest }: Props) {
+export function SpouseSheet({ spouse, ...rest }: SpouseProps) {
+  const { t } = useI18n();
   return (
-    <Sheet visible={person !== null} onClose={rest.onClose} title={rest.title}>
-      {/* Keyed so the form resets each time a different person opens. */}
-      {person ? <PersonForm key={person.id} person={person} {...rest} /> : null}
+    <Sheet visible={spouse !== null} onClose={rest.onClose} title={t('person.addSpouse')}>
+      {spouse ? <SpouseFormView spouse={spouse} {...rest} /> : null}
     </Sheet>
   );
 }
 
-function PersonForm({ person, isNew, onSave, onRemove, onClose }: Omit<Props, 'person' | 'title'> & { person: Person }) {
+function SpouseFormView({ spouse, onSave, onRemove, onClose }: SpouseProps & { spouse: SpouseForm }) {
   const { t } = useI18n();
-  const [form, setForm] = useState(person);
-  const isChild = form.role === 'child';
-  const valid = form.firstName.trim().length > 0 && BIRTH.test(form.birth.trim());
+  const [form, setForm] = useState(spouse);
+  const [errors, setErrors] = useState<FieldErrors<keyof SpouseForm>>({});
 
-  const schools: { value: School; label: string }[] = [
-    { value: 'preschool', label: t('school.preschool') },
-    { value: 'compulsory', label: t('school.compulsory') },
-    { value: 'post', label: t('school.post') },
-    { value: 'none', label: t('school.none') },
-  ];
-  const custodies: { value: Custody; label: string }[] = [
-    { value: 'withMe', label: t('custody.withMe') },
-    { value: 'shared', label: t('custody.shared') },
-    { value: 'other', label: t('custody.other') },
-  ];
+  const update = (patch: Partial<SpouseForm>) => {
+    setForm((f) => ({ ...f, ...patch }));
+    setErrors({});
+  };
+
+  const save = () => {
+    const next = compactErrors<keyof SpouseForm>({
+      firstName: rules.text(form.firstName, NAME_MAX),
+      lastName: rules.text(form.lastName, NAME_MAX),
+      birth: rules.swissDate(form.birth),
+      work: rules.chosen(form.work),
+    });
+    setErrors(next);
+    if (hasErrors(next)) return;
+    onSave({ ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim() });
+    onClose();
+  };
 
   return (
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
@@ -53,66 +63,154 @@ function PersonForm({ person, isNew, onSave, onRemove, onClose }: Omit<Props, 'p
         <TextField
           label={t('person.firstName')}
           value={form.firstName}
-          onChangeText={(firstName) => setForm({ ...form, firstName })}
+          onChangeText={(firstName) => update({ firstName })}
+          error={errorText(errors.firstName, t)}
           autoCapitalize="words"
-          autoFocus={isNew}
+          autoFocus={!spouse.firstName}
+          maxLength={NAME_MAX}
           containerStyle={styles.flex}
         />
         <TextField
           label={t('person.lastName')}
           value={form.lastName}
-          onChangeText={(lastName) => setForm({ ...form, lastName })}
+          onChangeText={(lastName) => update({ lastName })}
+          error={errorText(errors.lastName, t)}
           autoCapitalize="words"
+          maxLength={NAME_MAX}
           containerStyle={styles.flex}
         />
       </View>
-      <TextField
-        label={t('person.birth')}
-        value={form.birth}
-        onChangeText={(birth) => setForm({ ...form, birth })}
-        placeholder={isChild ? 'YYYY' : t('person.birthPlaceholder')}
-        keyboardType="numbers-and-punctuation"
-        maxLength={10}
+      <DateField value={form.birth} onChange={(birth) => update({ birth })} error={errorText(errors.birth, t)} />
+      <ChipGroup<SpouseWork>
+        size="sm"
+        label={t('person.work')}
+        options={SPOUSE_WORK.map((value) => ({ value, label: t(`work.${value}`) }))}
+        value={form.work}
+        onChange={(work) => update({ work })}
+        error={errorText(errors.work, t)}
       />
-      {isChild ? (
-        <>
-          <ChipGroup
-            size="sm"
-            label={t('person.school')}
-            options={schools}
-            value={form.school ?? null}
-            onChange={(school) => setForm({ ...form, school })}
-          />
-          <ChipGroup
-            size="sm"
-            label={t('person.custody')}
-            options={custodies}
-            value={form.custody ?? null}
-            onChange={(custody) => setForm({ ...form, custody })}
-          />
-        </>
-      ) : null}
-
-      <Button
-        label={t('common.save')}
-        disabled={!valid}
-        onPress={() => {
-          onSave({ ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim(), birth: form.birth.trim() });
-          onClose();
-        }}
-      />
-      {!isNew && form.role !== 'self' ? (
+      <Button label={t('common.save')} onPress={save} />
+      {onRemove ? (
         <Button
           variant="ghost"
           size="md"
           label={t('common.remove')}
           onPress={() => {
-            onRemove(form.id);
+            onRemove();
             onClose();
           }}
         />
       ) : null}
     </ScrollView>
+  );
+}
+
+// Child ----------------------------------------------------------------------
+
+type ChildProps = {
+  child: ChildForm | null;
+  isNew: boolean;
+  onSave: (child: ChildForm) => void;
+  onRemove: (key: string) => void;
+  onClose: () => void;
+};
+
+export function ChildSheet({ child, ...rest }: ChildProps) {
+  const { t } = useI18n();
+  return (
+    <Sheet visible={child !== null} onClose={rest.onClose} title={rest.isNew ? t('person.addChild') : t('person.edit')}>
+      {/* Keyed so the form resets each time a different child opens. */}
+      {child ? <ChildFormView key={child.key} child={child} {...rest} /> : null}
+    </Sheet>
+  );
+}
+
+type ChildField = 'firstName' | 'birth' | 'school' | 'custody';
+
+function ChildFormView({ child, isNew, onSave, onRemove, onClose }: ChildProps & { child: ChildForm }) {
+  const { t } = useI18n();
+  const [form, setForm] = useState(child);
+  const [errors, setErrors] = useState<FieldErrors<ChildField>>({});
+
+  const update = (patch: Partial<ChildForm>) => {
+    setForm((f) => ({ ...f, ...patch }));
+    setErrors({});
+  };
+
+  const save = () => {
+    const next = compactErrors<ChildField>({
+      firstName: rules.text(form.firstName, NAME_MAX),
+      birth: rules.swissDate(form.birth),
+      school: rules.chosen(form.school),
+      custody: rules.chosen(form.custody),
+    });
+    setErrors(next);
+    if (hasErrors(next)) return;
+    onSave({ ...form, firstName: form.firstName.trim() });
+    onClose();
+  };
+
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      {/* Children get the client's last name automatically. */}
+      <TextField
+        label={t('person.firstName')}
+        value={form.firstName}
+        onChangeText={(firstName) => update({ firstName })}
+        error={errorText(errors.firstName, t)}
+        autoCapitalize="words"
+        autoFocus={isNew}
+        maxLength={NAME_MAX}
+      />
+      <DateField value={form.birth} onChange={(birth) => update({ birth })} error={errorText(errors.birth, t)} />
+      <ChipGroup<School>
+        size="sm"
+        label={t('person.school')}
+        options={SCHOOLS.map((value) => ({ value, label: t(`school.${value}`) }))}
+        value={form.school}
+        onChange={(school) => update({ school })}
+        error={errorText(errors.school, t)}
+      />
+      <ChipGroup<Custody>
+        size="sm"
+        label={t('person.custody')}
+        options={CUSTODIES.map((value) => ({ value, label: t(`custody.${value}`) }))}
+        value={form.custody}
+        onChange={(custody) => update({ custody })}
+        error={errorText(errors.custody, t)}
+      />
+      <Button label={t('common.save')} onPress={save} />
+      {!isNew ? (
+        <Button
+          variant="ghost"
+          size="md"
+          label={t('common.remove')}
+          onPress={() => {
+            onRemove(form.key);
+            onClose();
+          }}
+        />
+      ) : null}
+    </ScrollView>
+  );
+}
+
+// Shared ---------------------------------------------------------------------
+
+/** DD.MM.YYYY with the dots inserted while typing. */
+export function DateField({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
+  const { t } = useI18n();
+  return (
+    <TextField
+      label={t('person.birth')}
+      value={value}
+      onChangeText={(text) => onChange(formatSwissDateInput(text))}
+      error={error}
+      placeholder={t('person.birthPlaceholder')}
+      keyboardType="number-pad"
+      autoComplete="birthdate-full"
+      maxLength={10}
+    />
   );
 }
 

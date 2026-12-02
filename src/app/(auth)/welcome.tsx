@@ -8,18 +8,13 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitch } from '@/components/ui/language-switch';
 import { useI18n } from '@/i18n';
-import { useSession, type SignInIntent } from '@/state/session';
 import { colors, fonts, screenPadding } from '@/theme';
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  const { setIntent } = useSession();
-
-  const start = (intent: SignInIntent) => {
-    setIntent(intent);
-    router.push('/phone');
-  };
+  // Sign-in and sign-up are the same e-mail + code step.
+  const start = () => router.push('/email');
 
   return (
     <ScrollView
@@ -53,9 +48,9 @@ export default function WelcomeScreen() {
           label={t('welcome.getStarted')}
           icon="arrow-forward"
           iconPosition="right"
-          onPress={() => start('signup')}
+          onPress={start}
         />
-        <Button variant="ghost" label={t('welcome.haveAccount')} onPress={() => start('login')} />
+        <Button variant="ghost" label={t('welcome.haveAccount')} onPress={start} />
       </Animated.View>
     </ScrollView>
   );

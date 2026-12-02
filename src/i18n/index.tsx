@@ -1,11 +1,14 @@
 import { createContext, use, useState, type ReactNode } from 'react';
 
-import { de, en, fr, type TranslationKey } from './translations';
+import type { Language } from '@/types/api';
 
-export type Language = 'fr' | 'de' | 'en';
-export const LANGUAGES: Language[] = ['fr', 'de', 'en'];
+import { de, en, fr, it, type TranslationKey } from './translations';
 
-const dictionaries = { en, fr, de } as const;
+export type { Language };
+/** Order shown in the language switch. */
+export const LANGUAGES: Language[] = ['fr', 'de', 'it', 'en'];
+
+const dictionaries = { en, fr, de, it } as const;
 
 type Vars = Record<string, string | number>;
 
@@ -22,12 +25,16 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 function detectLanguage(): Language {
   try {
     const locale = Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase();
-    if (locale.startsWith('fr')) return 'fr';
-    if (locale.startsWith('de')) return 'de';
+    const match = LANGUAGES.find((lang) => locale.startsWith(lang));
+    if (match) return match;
   } catch {
     // Intl unavailable — fall through.
   }
   return 'en';
+}
+
+export function isLanguage(value: unknown): value is Language {
+  return typeof value === 'string' && (LANGUAGES as string[]).includes(value);
 }
 
 function interpolate(text: string, vars?: Vars) {

@@ -4,28 +4,32 @@ import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type 
 import { colors, fonts, radius } from '@/theme';
 
 import { AppText } from './app-text';
+import { FieldError } from './field-error';
 
 type Props = TextInputProps & {
   label?: string;
+  /** Shown under the field; also turns the border red. */
+  error?: string;
   /** Rendered inside the field, left of the text. */
   left?: ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
   inputStyle?: TextInputProps['style'];
 };
 
-export function TextField({ label, left, containerStyle, inputStyle, onFocus, onBlur, ...rest }: Props) {
+export function TextField({ label, error, left, containerStyle, inputStyle, onFocus, onBlur, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
     <View style={[styles.wrap, containerStyle]}>
       {label ? <AppText style={styles.label}>{label}</AppText> : null}
-      <View style={[styles.field, focused && styles.fieldFocused]}>
+      <View style={[styles.field, focused && styles.fieldFocused, !!error && styles.fieldError]}>
         {left}
         <TextInput
           placeholderTextColor={colors.textMuted}
           selectionColor={colors.navy}
           {...rest}
           accessibilityLabel={rest.accessibilityLabel ?? label}
+          accessibilityHint={error ?? rest.accessibilityHint}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -37,6 +41,7 @@ export function TextField({ label, left, containerStyle, inputStyle, onFocus, on
           style={[styles.input, inputStyle]}
         />
       </View>
+      <FieldError message={error} />
     </View>
   );
 }
@@ -57,6 +62,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   fieldFocused: { borderColor: colors.navy, borderWidth: 1.5, paddingHorizontal: 15.5 },
+  fieldError: { borderColor: colors.error },
   input: {
     flex: 1,
     paddingVertical: 14,

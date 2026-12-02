@@ -15,7 +15,7 @@ import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -25,10 +25,6 @@ export default function RootLayout() {
     Poppins_700Bold,
     InstrumentSerif_400Regular_Italic,
   });
-
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
 
   // Keep the splash screen up until fonts are ready, so text never "jumps".
   if (!loaded && !error) return null;
@@ -45,10 +41,16 @@ export default function RootLayout() {
 
 /**
  * Each group is only reachable in its session state. When the state changes
- * (e.g. code verified), Expo Router moves to the first screen that is allowed.
+ * (e.g. code verified, 401, logout), Expo Router moves to the first screen
+ * that is allowed: `index`, which redirects to the right place.
  */
 function RootStack() {
   const { status } = useSession();
+
+  // The splash stays up while the stored session is being restored.
+  useEffect(() => {
+    if (status !== 'loading') SplashScreen.hideAsync();
+  }, [status]);
 
   return (
     <Stack
@@ -56,7 +58,6 @@ function RootStack() {
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
       }}>
-      {/* Always reachable: redirects to welcome / onboarding / home. */}
       <Stack.Screen name="index" options={{ animation: 'none' }} />
 
       <Stack.Protected guard={status === 'active'}>
@@ -67,6 +68,10 @@ function RootStack() {
 
       <Stack.Protected guard={status === 'onboarding'}>
         <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={status === 'locked'}>
+        <Stack.Screen name="unlock" options={{ animation: 'fade' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={status === 'signedOut'}>

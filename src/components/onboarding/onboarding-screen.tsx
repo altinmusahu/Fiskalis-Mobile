@@ -1,37 +1,40 @@
-import { useCanGoBack } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { BackButton } from '@/components/ui/back-button';
+import { FieldError } from '@/components/ui/field-error';
+import { ONBOARDING_STEP_COUNT, previousStepRoute, type OnboardingStep } from '@/lib/onboarding-steps';
 import { colors, fonts, screenPadding, spacing } from '@/theme';
 
-export const ONBOARDING_STEPS = 4;
-
 type Props = {
-  step: number;
+  step: OnboardingStep;
   title: string;
   subtitle?: string;
   children: ReactNode;
+  /** Message above the footer (validation summary, save errors). */
+  formError?: string | null;
   /** Pinned to the bottom, above the keyboard. */
   footer: ReactNode;
 };
 
 /** Shared frame for the 4 onboarding steps: back + progress, title, scroll body, sticky footer. */
-export function OnboardingScreen({ step, title, subtitle, children, footer }: Props) {
+export function OnboardingScreen({ step, title, subtitle, children, formError, footer }: Props) {
   const insets = useSafeAreaInsets();
   const canGoBack = useCanGoBack();
+  // When the wizard was resumed at a later step there is no history: go to the previous step instead.
+  const previous = previousStepRoute(step);
+  const onBack = canGoBack ? () => router.back() : previous ? () => router.replace(previous) : null;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.root}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        {canGoBack ? <BackButton /> : <View style={styles.backPlaceholder} />}
+        {onBack ? <BackButton onPress={onBack} /> : <View style={styles.backPlaceholder} />}
         <StepBar step={step} />
         <AppText style={styles.counter}>
-          {step}/{ONBOARDING_STEPS}
+          {step}/{ONBOARDING_STEP_COUNT}
         </AppText>
       </View>
 
@@ -54,7 +57,10 @@ export function OnboardingScreen({ step, title, subtitle, children, footer }: Pr
         {children}
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>{footer}</View>
+      <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+        <FieldError message={formError} />
+        {footer}
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -64,8 +70,8 @@ function StepBar({ step }: { step: number }) {
     <View
       style={styles.bar}
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 1, max: ONBOARDING_STEPS, now: step }}>
-      {Array.from({ length: ONBOARDING_STEPS }, (_, i) => {
+      accessibilityValue={{ min: 1, max: ONBOARDING_STEP_COUNT, now: step }}>
+      {Array.from({ length: ONBOARDING_STEP_COUNT }, (_, i) => {
         const n = i + 1;
         const color = n < step ? colors.navy : n === step ? colors.accent : colors.stepTrack;
         return <View key={n} style={[styles.segment, { backgroundColor: color }]} />;

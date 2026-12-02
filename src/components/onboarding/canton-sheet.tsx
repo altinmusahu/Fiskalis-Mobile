@@ -5,38 +5,42 @@ import { AppText } from '@/components/ui/app-text';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Sheet } from '@/components/ui/sheet';
 import { useI18n } from '@/i18n';
-import { CANTONS } from '@/lib/cantons';
+import { sortedCantons, type CantonCode } from '@/lib/cantons';
 import { colors, radius } from '@/theme';
 
 type Props = {
   visible: boolean;
-  value: string | null;
-  onSelect: (canton: string) => void;
+  value: CantonCode | null;
+  onSelect: (canton: CantonCode) => void;
   onClose: () => void;
 };
 
+/** The 26 cantons, sorted by their name in the current language. */
 export function CantonSheet({ visible, value, onSelect, onClose }: Props) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const cantons = sortedCantons(t, language);
+
   return (
     <Sheet visible={visible} onClose={onClose} title={t('dossier.cantonPlaceholder')}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        {CANTONS.map((canton) => {
-          const selected = canton === value;
+        {cantons.map(({ code, name }) => {
+          const selected = code === value;
           return (
             <PressableScale
-              key={canton}
+              key={code}
               haptic
               scaleTo={0.98}
               onPress={() => {
-                onSelect(canton);
+                onSelect(code);
                 onClose();
               }}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               style={[styles.row, selected && styles.rowSelected]}>
               <AppText variant="bodyMedium" style={styles.label}>
-                {canton}
+                {name}
               </AppText>
+              <AppText variant="caption">{code}</AppText>
               {selected ? <Ionicons name="checkmark" size={20} color={colors.navy} /> : null}
             </PressableScale>
           );
@@ -50,6 +54,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
     paddingVertical: 13,
     paddingHorizontal: 14,
     borderRadius: radius.md,

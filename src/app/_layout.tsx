@@ -70,10 +70,6 @@ function RootStack() {
         <Stack.Screen name="(onboarding)" options={{ animation: 'fade' }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={status === 'locked'}>
-        <Stack.Screen name="unlock" options={{ animation: 'fade' }} />
-      </Stack.Protected>
-
       <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
       </Stack.Protected>

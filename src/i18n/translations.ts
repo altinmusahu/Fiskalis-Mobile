@@ -55,23 +55,6 @@ export const en = {
   'authError.unavailable': 'We can’t send e-mails right now. Please try again or call us.',
   'authError.codeLength': 'Type the 6 digits of the code.',
 
-  'biometric.faceId': 'Face ID',
-  'biometric.touchId': 'Touch ID',
-  'biometric.face': 'face unlock',
-  'biometric.fingerprint': 'your fingerprint',
-  'biometric.other': 'biometrics',
-  'biometric.offerTitle': 'Unlock with {method}?',
-  'biometric.offerBody':
-    'Next time, open Fiskalis with {method} instead of an e-mail code. You can change this in Account.',
-  'biometric.offerAccept': 'Turn on',
-  'biometric.offerSkip': 'Not now',
-  'biometric.prompt': 'Unlock Fiskalis',
-  'biometric.unlockTitle': 'Welcome back',
-  'biometric.unlockSubtitle': 'Unlock with {method} to open your dossier.',
-  'biometric.unlockButton': 'Unlock with {method}',
-  'biometric.useEmail': 'Sign in with e-mail and code instead',
-  'biometric.accountRow': 'Unlock with {method}',
-
   'boot.error': 'We couldn’t reach Fiskalis. Check your connection and try again.',
 
   'languageStep.title': 'Which language would you like to continue in?',
@@ -322,23 +305,6 @@ export const fr: Dictionary = {
     'Nous ne pouvons pas envoyer d’e-mails pour le moment. Veuillez réessayer ou nous appeler.',
   'authError.codeLength': 'Saisissez les 6 chiffres du code.',
 
-  'biometric.faceId': 'Face ID',
-  'biometric.touchId': 'Touch ID',
-  'biometric.face': 'la reconnaissance faciale',
-  'biometric.fingerprint': 'votre empreinte digitale',
-  'biometric.other': 'la biométrie',
-  'biometric.offerTitle': 'Déverrouiller avec {method} ?',
-  'biometric.offerBody':
-    'La prochaine fois, ouvrez Fiskalis avec {method} au lieu d’un code par e-mail. Vous pouvez modifier ce choix dans Compte.',
-  'biometric.offerAccept': 'Activer',
-  'biometric.offerSkip': 'Pas maintenant',
-  'biometric.prompt': 'Déverrouiller Fiskalis',
-  'biometric.unlockTitle': 'Bon retour',
-  'biometric.unlockSubtitle': 'Déverrouillez avec {method} pour ouvrir votre dossier.',
-  'biometric.unlockButton': 'Déverrouiller avec {method}',
-  'biometric.useEmail': 'Me connecter plutôt avec un e-mail et un code',
-  'biometric.accountRow': 'Déverrouiller avec {method}',
-
   'boot.error': 'Impossible de joindre Fiskalis. Vérifiez votre connexion et réessayez.',
 
   'languageStep.title': 'Dans quelle langue souhaitez-vous continuer ?',
@@ -587,23 +553,6 @@ export const de: Dictionary = {
     'Wir können gerade keine E-Mails senden. Bitte versuchen Sie es erneut oder rufen Sie uns an.',
   'authError.codeLength': 'Geben Sie die 6 Ziffern des Codes ein.',
 
-  'biometric.faceId': 'Face ID',
-  'biometric.touchId': 'Touch ID',
-  'biometric.face': 'Gesichtserkennung',
-  'biometric.fingerprint': 'Fingerabdruck',
-  'biometric.other': 'Biometrie',
-  'biometric.offerTitle': 'Mit {method} entsperren?',
-  'biometric.offerBody':
-    'Öffnen Sie Fiskalis nächstes Mal mit {method} statt mit einem E-Mail-Code. Sie können das unter Konto ändern.',
-  'biometric.offerAccept': 'Aktivieren',
-  'biometric.offerSkip': 'Nicht jetzt',
-  'biometric.prompt': 'Fiskalis entsperren',
-  'biometric.unlockTitle': 'Willkommen zurück',
-  'biometric.unlockSubtitle': 'Entsperren Sie mit {method}, um Ihr Dossier zu öffnen.',
-  'biometric.unlockButton': 'Mit {method} entsperren',
-  'biometric.useEmail': 'Stattdessen mit E-Mail und Code anmelden',
-  'biometric.accountRow': 'Mit {method} entsperren',
-
   'boot.error': 'Fiskalis ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
 
   'languageStep.title': 'In welcher Sprache möchten Sie weitermachen?',
@@ -851,23 +800,6 @@ export const it: Dictionary = {
   'authError.unavailable':
     'Al momento non possiamo inviare e-mail. La preghiamo di riprovare o di chiamarci.',
   'authError.codeLength': 'Inserisca le 6 cifre del codice.',
-
-  'biometric.faceId': 'Face ID',
-  'biometric.touchId': 'Touch ID',
-  'biometric.face': 'il riconoscimento facciale',
-  'biometric.fingerprint': 'l’impronta digitale',
-  'biometric.other': 'la biometria',
-  'biometric.offerTitle': 'Sbloccare con {method}?',
-  'biometric.offerBody':
-    'La prossima volta apra Fiskalis con {method} invece di un codice via e-mail. Può modificare questa scelta in Account.',
-  'biometric.offerAccept': 'Attiva',
-  'biometric.offerSkip': 'Non ora',
-  'biometric.prompt': 'Sblocca Fiskalis',
-  'biometric.unlockTitle': 'Bentornato',
-  'biometric.unlockSubtitle': 'Sblocchi con {method} per aprire il Suo dossier.',
-  'biometric.unlockButton': 'Sblocca con {method}',
-  'biometric.useEmail': 'Accedi invece con e-mail e codice',
-  'biometric.accountRow': 'Sblocca con {method}',
 
   'boot.error': 'Impossibile raggiungere Fiskalis. Controlli la connessione e riprovi.',
 

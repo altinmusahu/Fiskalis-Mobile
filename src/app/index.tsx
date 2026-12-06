@@ -17,7 +17,6 @@ export default function Index() {
 
   if (status === 'active') return <Redirect href="/home" />;
   if (status === 'onboarding' && me) return <Redirect href={resumeRoute(me)} />;
-  if (status === 'locked') return <Redirect href="/unlock" />;
   if (status === 'signedOut') return <Redirect href="/welcome" />;
   if (status === 'error') return <OfflineScreen onRetry={retry} />;
   return null; // loading: the splash screen is still visible

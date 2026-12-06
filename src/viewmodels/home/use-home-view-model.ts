@@ -1,15 +1,15 @@
-import * as Haptics from 'expo-haptics';
-import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
+import * as Haptics from "expo-haptics";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Alert } from "react-native";
 
-import { useI18n } from '@/i18n';
-import { cantonKey, isCantonCode } from '@/lib/cantons';
-import { dossierService } from '@/services/dossier-service';
-import { isApiError } from '@/services/http/api-error';
-import { useSession } from '@/state/session';
-import type { Checklist, DossierStatus, MessageSummary } from '@/types/api';
-import { useAsyncAction } from '@/viewmodels/use-async-action';
+import { useI18n } from "@/i18n";
+import { cantonKey, isCantonCode } from "@/lib/cantons";
+import { isApiError } from "@/services/api-error";
+import { dossierService } from "@/services/dossier-service";
+import { useSession } from "@/state/session";
+import type { Checklist, DossierStatus, MessageSummary } from "@/types/api";
+import { useAsyncAction } from "@/viewmodels/use-async-action";
 
 /**
  * Home tab: greeting, dossier status, documents still to send, latest advisor
@@ -35,21 +35,28 @@ export function useHomeViewModel() {
       dossierService.getMessageSummary(),
     ]);
 
-    if (checklistResult.status === 'fulfilled') {
+    if (checklistResult.status === "fulfilled") {
       setChecklist(checklistResult.value);
       setLoadError(false);
-    } else if (!(isApiError(checklistResult.reason) && checklistResult.reason.status === 401)) {
+    } else if (
+      !(
+        isApiError(checklistResult.reason) &&
+        checklistResult.reason.status === 401
+      )
+    ) {
       setLoadError(true); // 401 is handled globally (back to login).
     }
 
     // The summary endpoint may not be deployed yet: no data is a valid state.
-    setSummary(summaryResult.status === 'fulfilled' ? summaryResult.value : null);
+    setSummary(
+      summaryResult.status === "fulfilled" ? summaryResult.value : null,
+    );
   }, [language]);
 
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load])
+    }, [load]),
   );
 
   const refresh = async () => {
@@ -64,30 +71,35 @@ export function useHomeViewModel() {
   // Derived ------------------------------------------------------------------
 
   const dossier = me?.dossier ?? null;
-  const status: DossierStatus = dossier?.status ?? 'draft';
+  const status: DossierStatus = dossier?.status ?? "draft";
   const year = me?.taxYear ?? new Date().getFullYear();
   const counts = checklist?.counts ?? null;
   const advisorRealName = me?.advisor?.name ?? null;
   /** For sentences: "Submit to Perica" / "Submit to your advisor". */
-  const advisorName = advisorRealName ?? t('home.advisorFallback');
+  const advisorName = advisorRealName ?? t("home.advisorFallback");
 
   const subtitle = (() => {
     switch (status) {
-      case 'completed':
-        return t('home.done');
-      case 'submitted':
-      case 'in_progress':
-        return t('home.withAdvisor', { name: advisorName });
-      case 'cancelled':
-        return '';
+      case "completed":
+        return t("home.done");
+      case "submitted":
+      case "in_progress":
+        return t("home.withAdvisor", { name: advisorName });
+      case "cancelled":
+        return "";
       default:
-        return counts && counts.total > 0 && counts.todo === 0 ? t('home.allIn') : t('home.nearlyThere');
+        return counts && counts.total > 0 && counts.todo === 0
+          ? t("home.allIn")
+          : t("home.nearlyThere");
     }
   })();
 
   const cantonCode = dossier?.cantonCode;
-  const cantonName = isCantonCode(cantonCode) ? t(cantonKey(cantonCode)) : (cantonCode ?? '');
-  const canSubmit = status === 'draft' && !!counts && counts.total > 0 && counts.todo === 0;
+  const cantonName = isCantonCode(cantonCode)
+    ? t(cantonKey(cantonCode))
+    : (cantonCode ?? "");
+  const canSubmit =
+    status === "draft" && !!counts && counts.total > 0 && counts.todo === 0;
 
   // Submit ---------------------------------------------------------------------
 
@@ -101,7 +113,11 @@ export function useHomeViewModel() {
       const error = result.error;
       if (isApiError(error) && error.status === 401) return;
       // 409: documents still missing, or already sent (the refresh below shows which).
-      setSubmitError(isApiError(error) && error.status === 409 ? t('handover.missing') : t('common.error'));
+      setSubmitError(
+        isApiError(error) && error.status === 409
+          ? t("handover.missing")
+          : t("common.error"),
+      );
     }
     await Promise.all([refreshMe().catch(() => undefined), load()]);
   };
@@ -109,12 +125,12 @@ export function useHomeViewModel() {
   const submit = () => {
     if (!canSubmit || submitAction.pending) return;
     Alert.alert(
-      t('handover.confirmTitle', { name: advisorName }),
-      t('handover.confirmBody', { name: advisorName, year }),
+      t("handover.confirmTitle", { name: advisorName }),
+      t("handover.confirmBody", { name: advisorName, year }),
       [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('handover.confirmSend'), onPress: sendDossier },
-      ]
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("handover.confirmSend"), onPress: sendDossier },
+      ],
     );
   };
 
@@ -126,7 +142,7 @@ export function useHomeViewModel() {
     refresh,
 
     header: {
-      firstName: me?.self?.firstName ?? me?.user.name ?? '',
+      firstName: me?.self?.firstName ?? me?.user.name ?? "",
       subtitle,
       hasNotifications: (summary?.unread ?? 0) > 0,
     },
@@ -140,7 +156,7 @@ export function useHomeViewModel() {
     },
 
     advisorCard: {
-      title: advisorRealName ?? t('advisorCard.role'),
+      title: advisorRealName ?? t("advisorCard.role"),
       quietName: advisorName,
       latest: summary?.latest ?? null,
       unread: summary?.unread ?? 0,

@@ -10,8 +10,6 @@ import { secureStorage } from './secure-storage';
 const KEYS = {
   token: 'fiskalis.session.token',
   taxYear: 'fiskalis.session.taxYear',
-  biometricsEnabled: 'fiskalis.biometrics.enabled',
-  biometricsOffered: 'fiskalis.biometrics.offered',
 } as const;
 
 /** The server never defaults to a year before this one. */
@@ -52,20 +50,5 @@ export const sessionStore = {
   async setTaxYear(value: number) {
     taxYear = value;
     await secureStorage.set(KEYS.taxYear, String(value));
-  },
-
-  // Biometric unlock (a local lock in front of the token) --------------------
-  async isBiometricsEnabled() {
-    return (await secureStorage.get(KEYS.biometricsEnabled)) === '1';
-  },
-  async setBiometricsEnabled(enabled: boolean) {
-    if (enabled) await secureStorage.set(KEYS.biometricsEnabled, '1');
-    else await secureStorage.remove(KEYS.biometricsEnabled);
-  },
-  async wasBiometricsOffered() {
-    return (await secureStorage.get(KEYS.biometricsOffered)) === '1';
-  },
-  async markBiometricsOffered() {
-    await secureStorage.set(KEYS.biometricsOffered, '1');
   },
 };

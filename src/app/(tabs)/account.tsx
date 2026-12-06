@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Alert, StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Card } from '@/components/ui/card';
@@ -48,25 +48,6 @@ export default function AccountScreen() {
           </AppText>
           <LanguageSwitch tone="cream" />
         </View>
-
-        {vm.biometrics.available ? (
-          <View style={[styles.row, styles.rowDivider]}>
-            <Ionicons name="finger-print-outline" size={22} color={colors.navy} />
-            <AppText variant="bodyMedium" style={styles.rowLabel}>
-              {vm.biometrics.label}
-            </AppText>
-            <Switch
-              value={vm.biometrics.enabled}
-              onValueChange={(enabled) => {
-                vm.biometrics.setEnabled(enabled);
-              }}
-              trackColor={{ false: colors.inputBorder, true: colors.navy }}
-              ios_backgroundColor={colors.inputBorder}
-              thumbColor={colors.surface}
-              accessibilityLabel={vm.biometrics.label}
-            />
-          </View>
-        ) : null}
 
         {ROWS.map((row, i) => (
           <PressableScale

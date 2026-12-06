@@ -1,12 +1,12 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router } from "expo-router";
+import { useState } from "react";
 
-import { LANGUAGES, useI18n, type Language } from '@/i18n';
-import { ONBOARDING_ROUTES } from '@/lib/onboarding-steps';
-import { isApiError } from '@/services/http/api-error';
-import { meService } from '@/services/me-service';
-import { useSession } from '@/state/session';
-import { useAsyncAction } from '@/viewmodels/use-async-action';
+import { LANGUAGES, useI18n, type Language } from "@/i18n";
+import { ONBOARDING_ROUTES } from "@/lib/onboarding-steps";
+import { isApiError } from "@/services/api-error";
+import { meService } from "@/services/me-service";
+import { useSession } from "@/state/session";
+import { useAsyncAction } from "@/viewmodels/use-async-action";
 
 /**
  * First screen of sign-up: which language the questions (and e-mails) use.
@@ -30,7 +30,8 @@ export function useLanguageStepViewModel() {
     if (me?.user.language !== language) {
       const result = await save.run(language);
       if (!result.ok) {
-        if (!(isApiError(result.error) && result.error.status === 401)) setError(t('common.error'));
+        if (!(isApiError(result.error) && result.error.status === 401))
+          setError(t("common.error"));
         return;
       }
       refreshMe().catch(() => undefined);
@@ -38,5 +39,12 @@ export function useLanguageStepViewModel() {
     router.push(ONBOARDING_ROUTES[1]);
   };
 
-  return { language, languages: LANGUAGES, select, saving: save.pending, error, submit };
+  return {
+    language,
+    languages: LANGUAGES,
+    select,
+    saving: save.pending,
+    error,
+    submit,
+  };
 }

@@ -1,13 +1,13 @@
-import * as Haptics from 'expo-haptics';
-import { router, type Href } from 'expo-router';
-import { useState } from 'react';
+import * as Haptics from "expo-haptics";
+import { router, type Href } from "expo-router";
+import { useState } from "react";
 
-import { useI18n } from '@/i18n';
-import { hasErrors, type FieldErrors } from '@/lib/validation';
-import { isApiError } from '@/services/http/api-error';
-import { useOnboarding } from '@/state/onboarding';
-import { useSession } from '@/state/session';
-import { useAsyncAction } from '@/viewmodels/use-async-action';
+import { useI18n } from "@/i18n";
+import { hasErrors, type FieldErrors } from "@/lib/validation";
+import { isApiError } from "@/services/api-error";
+import { useOnboarding } from "@/state/onboarding";
+import { useSession } from "@/state/session";
+import { useAsyncAction } from "@/viewmodels/use-async-action";
 
 /**
  * Shared save logic for the 4 onboarding steps:
@@ -32,7 +32,8 @@ export function useStepSave<F extends string, B>(options: {
 
   /** Call when a field changes, so its error disappears while the user fixes it. */
   const clearError = (field: F) => {
-    if (errors[field]) setErrors(({ [field]: _removed, ...rest }) => rest as FieldErrors<F>);
+    if (errors[field])
+      setErrors(({ [field]: _removed, ...rest }) => rest as FieldErrors<F>);
     if (formError) setFormError(null);
   };
 
@@ -40,7 +41,7 @@ export function useStepSave<F extends string, B>(options: {
     const clientErrors = options.validate();
     setErrors(clientErrors);
     if (hasErrors(clientErrors)) {
-      setFormError(t('onboarding.fixErrors'));
+      setFormError(t("onboarding.fixErrors"));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       return;
     }
@@ -52,22 +53,23 @@ export function useStepSave<F extends string, B>(options: {
       const error = result.error;
       if (isApiError(error) && error.status === 400) {
         setErrors(error.fieldErrors as FieldErrors<F>);
-        setFormError(t('onboarding.fixErrors'));
+        setFormError(t("onboarding.fixErrors"));
       } else if (isApiError(error) && error.status === 409) {
         // Either the dossier was already submitted (then the refreshed profile
         // takes the user out of the wizard), or a previous step is missing.
         await refreshMe().catch(() => undefined);
-        setFormError(t('onboarding.previousStep'));
+        setFormError(t("onboarding.previousStep"));
       } else if (isApiError(error) && error.status === 401) {
         // Handled globally: back to login.
       } else {
-        setFormError(t('common.error'));
+        setFormError(t("common.error"));
       }
       return;
     }
 
-    const count = (result.value as { checklistCount?: unknown } | undefined)?.checklistCount;
-    if (typeof count === 'number') setChecklistCount(count);
+    const count = (result.value as { checklistCount?: unknown } | undefined)
+      ?.checklistCount;
+    if (typeof count === "number") setChecklistCount(count);
 
     // Keep the profile (prefill, ids of new children, onboarding progress) current.
     await refreshMe().catch(() => undefined);

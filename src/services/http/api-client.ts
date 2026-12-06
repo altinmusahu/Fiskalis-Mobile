@@ -43,13 +43,14 @@ async function request<T>(
   method: Method,
   path: string,
   body?: unknown,
+  taxYear = sessionStore.getTaxYear(),
 ): Promise<T> {
   const token = sessionStore.getToken();
 
   const headers: Record<string, string> = {
     Accept: "application/json",
     "X-Fiskalis-Client": "app",
-    "X-Fiskalis-Year": String(sessionStore.getTaxYear()),
+    "X-Fiskalis-Year": String(taxYear),
   };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -86,7 +87,7 @@ async function request<T>(
 
   if (response.ok) return json?.data as T;
 
-  if (response.status === 401 && token) {
+  if (response.status === 401 && token && token === sessionStore.getToken()) {
     await sessionStore.clearToken();
     onUnauthorized?.();
   }
@@ -103,6 +104,7 @@ async function request<T>(
 
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
+  getForTaxYear: <T>(path: string, year: number) => request<T>("GET", path, undefined, year),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, body),
   put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),

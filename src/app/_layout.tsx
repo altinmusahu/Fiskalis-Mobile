@@ -9,6 +9,7 @@ import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { NotificationRuntime } from '@/features/notifications/notification-runtime';
 import { I18nProvider } from '@/i18n';
 import { SessionProvider, useSession } from '@/state/session';
 import { colors } from '@/theme';
@@ -34,6 +35,7 @@ export default function RootLayout() {
       <SessionProvider>
         <StatusBar style="dark" />
         <RootStack />
+        <NotificationRuntime />
       </SessionProvider>
     </I18nProvider>
   );
